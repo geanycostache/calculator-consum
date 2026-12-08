@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal Consum Auto</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+--bg:#f4f6f9;
+--card:#fff;
+--text:#222;
+--accent:#0078d7;
+}
+
+.dark{
+--bg:#1e1e1e;
+--card:#2d2d2d;
+--text:#f2f2f2;
+--accent:#4ea1ff;
+}
+
+*{
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+margin:0;
+padding:20px;
+background:var(--bg);
+color:var(--text);
+transition:.3s;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+.card{
+background:var(--card);
+padding:20px;
+margin-bottom:20px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+
+h1,h2{
+margin-top:0;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:5px 0 15px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+padding:10px 16px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:var(--accent);
+color:white;
+margin:4px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:12px;
+}
+
+.stat{
+background:#00000010;
+padding:12px;
+border-radius:10px;
+text-align:center;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:8px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+canvas{
+max-height:350px;
+}
+
+@media(max-width:768px){
+table{
+font-size:12px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🚗 Jurnal Consum Auto</h1>
+
+<button onclick="toggleTheme()">🌙 Dark Mode</button>
+
+<div class="card">
+
+<h2>Adaugă Alimentare</h2>
+
+<label>Kilometraj actual (odometru)</label>
+<input id="km" type="number">
+
+<label>Litri alimentați</label>
+<input id="litri" type="number" step="0.01">
+
+<label>Preț/litru (€)</label>
+<input id="pret" type="number" step="0.001">
+
+<button onclick="adauga()">Salvează</button>
+
+</div>
+
+<div class="card">
+<div class="stats">
+
+<div class="stat">
+<h3 id="tkm">0</h3>
+Km monitorizați
+</div>
+
+<div class="stat">
+<h3 id="tlitri">0</h3>
+Litri
+</div>
+
+<div class="stat">
+<h3 id="tcost">0 €</h3>
+Cost total
+</div>
+
+<div class="stat">
+<h3 id="mediu">0</h3>
+Consum mediu
+</div>
+
+<div class="stat">
+<h3 id="best">0</h3>
+Cel mai bun
+</div>
+
+<div class="stat">
+<h3 id="worst">0</h3>
+Cel mai mare
+</div>
+
+</div>
+</div>
+
+<div class="card">
+<h2>Istoric</h2>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Km</th>
+<th>Distanță</th>
+<th>Litri</th>
+<th>€/L</th>
+<th>L/100</th>
+<th>Cost</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+<br>
+
+<button onclick="exportCSV()">
+📊 Export Excel CSV
+</button>
+
+<button onclick="resetData()">
+🗑 Șterge Tot
+</button>
+
+</div>
+
+<div class="card">
+<h2>Consum pe alimentare</h2>
+<canvas id="consumChart"></canvas>
+</div>
+
+<div class="card">
+<h2>Cost acumulat</h2>
+<canvas id="costChart"></canvas>
+</div>
+
+</div>
+
+<script>
+
+let alimentari=
+JSON.parse(localStorage.getItem('alimentari'))||[];
+
+let consumChart;
+let costChart;
+
+function save(){
+localStorage.setItem(
+'alimentari',
+JSON.stringify(alimentari)
+);
+}
+
+function adauga(){
+
+const km=parseFloat(
+document.getElementById('km').value
+);
+
+const litri=parseFloat(
+document.getElementById('litri').value
+);
+
+const pret=parseFloat(
+document.getElementById('pret').value
+);
+
+if(!km||!litri||!pret){
+alert("Completează toate câmpurile");
+return;
+}
+
+let distanta=0;
+let consum=0;
+
+if(alimentari.length>0){
+
+distanta=
+km-alimentari[
+alimentari.length-1
+].km;
+
+consum=
+(litri/distanta)*100;
+
+}
+
+alimentari.push({
+km,
+litri,
+pret,
+distanta,
+consum,
+cost:litri*pret,
+data:new Date().toLocaleDateString()
+});
+
+save();
+render();
+
+document.getElementById('km').value='';
+document.getElementById('litri').value='';
+document.getElementById('pret').value='';
