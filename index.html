@@ -6,8 +6,8 @@
 <title>Calculator consum mașină</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-:root{--bg:#0f1420;--card:#171e2e;--text:#eef2f8;--muted:#9aa7bd;--accent:#4ade80;--accent2:#38bdf8;--border:#28324a;--danger:#f87171}
-[data-theme="light"]{--bg:#f4f6fa;--card:#ffffff;--text:#172033;--muted:#5d6b82;--accent:#16a34a;--accent2:#0284c7;--border:#dfe5ef;--danger:#dc2626}
+:root,[data-theme="dark"]{--bg:#0f1420;--card:#171e2e;--text:#eef2f8;--muted:#9aa7bd;--accent:#4ade80;--accent2:#38bdf8;--border:#28324a;--danger:#f87171;color-scheme:dark}
+[data-theme="light"]{--bg:#f4f6fa;--card:#ffffff;--text:#172033;--muted:#5d6b82;--accent:#16a34a;--accent2:#0284c7;--border:#dfe5ef;--danger:#dc2626;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 header{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--border)}
@@ -159,12 +159,18 @@ function exportCSV(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='istoric-consum-masina.csv';a.click();
 }
 
-function setTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem('car-fuel-theme',theme);$('themeBtn').textContent=theme==='dark'?'☀️ Temă':'🌙 Temă';}
+function setTheme(theme){
+ theme=theme==='light'?'light':'dark';
+ document.documentElement.setAttribute('data-theme',theme);
+ localStorage.setItem('car-fuel-theme',theme);
+ $('themeBtn').textContent=theme==='dark'?'☀️ Temă':'🌙 Temă';
+ if(typeof render==='function')render();
+}
 
 $('addBtn').onclick=addFill;
 $('exportBtn').onclick=exportCSV;
 $('clearBtn').onclick=()=>{if(confirm('Ștergi definitiv toate alimentările salvate local?')){fills=[];save();render();showMessage('Datele au fost șterse.');}};
-$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 setTheme(localStorage.getItem('car-fuel-theme')||'dark');
 $('date').valueAsDate=new Date();
 render();
